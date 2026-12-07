@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { archiveFlagTool } from './archiveFlag.js';
 import { cleanupFlagTool } from './cleanupFlag.js';
 import { completeFlagTool } from './completeFlag.js';
 import { createFlagTool } from './createFlag.js';
@@ -33,6 +34,7 @@ const tools = [
   updateFlagStrategyTool,
   updateFlagTagsTool,
   completeFlagTool,
+  archiveFlagTool,
   sendFeedbackTool,
 ] as ToolDefinition[];
 
@@ -73,6 +75,6 @@ describe('tool annotations', () => {
         'wrap_change',
       ].sort(),
     );
-    expect(destructive).toEqual(['remove_flag_strategy']);
+    expect(destructive).toEqual(['archive_flag', 'remove_flag_strategy']);
   });
 });

@@ -834,6 +834,29 @@ export class UnleashClient {
     );
   }
 
+  /**
+   * Archive a feature flag. Unleash stops sending it to SDKs, which then
+   * evaluate it as off. It can be revived from the Unleash UI.
+   */
+  async archiveFeature(projectId: string, featureName: string): Promise<void> {
+    if (this.dryRun) {
+      return;
+    }
+
+    const path = `/api/admin/projects/${encodeURIComponent(projectId)}/features/${encodeURIComponent(featureName)}`;
+
+    await this.request(
+      path,
+      {
+        method: 'DELETE',
+      },
+      {
+        errorMessage: `Failed to archive feature ${featureName}`,
+        networkErrorMessage: `Failed to connect to Unleash API while archiving feature ${featureName}`,
+      },
+    );
+  }
+
   async toggleFeatureEnvironment(
     projectId: string,
     featureName: string,

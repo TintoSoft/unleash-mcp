@@ -61,6 +61,7 @@ describe('remote MCP handler (e2e)', () => {
 
     const toolNames = toolsResult.result.tools.map((t: { name: string }) => t.name).sort();
     expect(toolNames).toEqual([
+      'archive_flag',
       'cleanup_flag',
       'complete_flag',
       'create_flag',

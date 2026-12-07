@@ -33,6 +33,7 @@ The MCP server exposes the following tools:
 - `update_flag_strategy`: Updates an existing strategy in place (constraints, rollout, variants).
 - `update_flag_tags`: Adds or removes tags on an existing feature flag.
 - `complete_flag`: Marks a feature flag as completed in its lifecycle (kept or discarded) without archiving it.
+- `archive_flag`: Archives a feature flag that no deployed code reads anymore, so SDKs evaluate it as off. Never deletes it.
 - `remove_flag_strategy`: Deletes a feature flag's strategy from an environment.
 - `cleanup_flag`: Generates instructions for safely removing flagged code paths.
 
@@ -964,6 +965,41 @@ as completed and kept.
 }
 ```
 
+### Archive flag
+
+The `archive_flag` tool archives a feature flag. Unleash stops sending it to SDKs, which then evaluate it as off. It never deletes the flag: an archived flag can be revived from the Unleash UI, and it comes back disabled in every environment.
+
+#### When to use
+
+Use this tool once no deployed code reads the flag: the cleanup that removed it is released and every running instance has it, as with flags that only a backend service evaluates. For flags that older clients may still evaluate (mobile apps, cached web builds), use [`complete_flag`](#complete-flag-lifecycle) instead.
+
+#### Parameters
+
+- `featureName` (required): Feature flag name.
+- `projectId` (optional): Project ID (defaults to `UNLEASH_DEFAULT_PROJECT`).
+
+#### Usage example
+
+**Agent prompt**
+
+```
+The cleanup of "old-banner" is deployed and no instance reads it anymore.
+Archive it with archive_flag.
+```
+
+**Tool payload**
+
+```json
+{
+  "featureName": "old-banner",
+  "projectId": "ecommerce"
+}
+```
+
+**Tool output**
+
+Reads the flag first and, if it can't, doesn't archive it. Returns the environments where the flag was enabled before archiving, so it can be set up again after a revive, and links to the flag in the Unleash Admin UI and Admin API. The structured output includes `enabledEnvironmentsBeforeArchiving`.
+
 ### Set flag remote address
 
 The `set_flag_remote_address` tool adds a native `remoteAddress` (IPs) strategy to a feature flag environment. Each entry is matched as an exact IP or as a CIDR range, so `10.0.0.0/22` covers 10.0.0.0 to 10.0.3.255. This does not enable the flag; use `toggle_flag_environment` to turn it on.
@@ -1199,6 +1235,7 @@ src/
 │   ├── updateFlagStrategy.ts    # update_flag_strategy tool
 │   ├── updateFlagTags.ts        # update_flag_tags tool
 │   ├── completeFlag.ts          # complete_flag tool
+│   ├── archiveFlag.ts           # archive_flag tool
 │   ├── strategySchemas.ts       # Shared variant/constraint input schemas
 │   └── tagSchemas.ts            # Shared flag tag input schema and formatting
 ├── resources/

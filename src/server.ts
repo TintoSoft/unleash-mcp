@@ -18,6 +18,7 @@ import {
   readFeatureFlagsResource,
   readProjectsResource,
 } from './resources/unleashResources.js';
+import { archiveFlagTool } from './tools/archiveFlag.js';
 import { cleanupFlagTool } from './tools/cleanupFlag.js';
 import { completeFlagTool } from './tools/completeFlag.js';
 import { createFlagTool } from './tools/createFlag.js';
@@ -162,6 +163,7 @@ export function createUnleashMcpServer(options: CreateServerOptions): McpServer 
     updateFlagStrategyTool,
     updateFlagTagsTool,
     completeFlagTool,
+    archiveFlagTool,
   ];
 
   const registerTool = server.registerTool.bind(server) as (
